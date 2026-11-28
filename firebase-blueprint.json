@@ -1,0 +1,266 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Server-managed marker document granting Admin access to a specific Firebase Auth UID. Writable only via Firebase Console or Admin SDK.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Verified operator email address"
+        },
+        "grantedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO timestamp when admin access was provisioned"
+        }
+      },
+      "required": ["email"]
+    },
+    "UserProfile": {
+      "title": "Operator User Profile",
+      "description": "Server-assigned role and unit approval record for non-patient staff operators.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "loginId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Admin", "Unit Manager", "Accountant"]
+        },
+        "unitId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "unitApprovalStatus": {
+          "type": "string",
+          "enum": ["Approved", "Pending", "Terminated"]
+        },
+        "approvedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "terminatedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "terminatedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "inviteId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "displayName", "role", "unitId", "unitApprovalStatus"]
+    },
+    "PartnerHospital": {
+      "title": "Partner Hospital",
+      "description": "Partner nursing home metadata (Admin-only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 160 },
+        "district": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "directorName": { "type": "string", "maxLength": 120 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "partnershipStart": { "type": "string", "maxLength": 32 },
+        "revenueSharePct": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Onboarding", "Inactive"] },
+        "linkedUnitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["id", "code", "name", "city", "status", "linkedUnitId"]
+    },
+    "DialysisUnit": {
+      "title": "Dialysis Unit",
+      "description": "Operational dialysis wing configuration (no patient PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitCode": { "type": "string", "maxLength": 40 },
+        "hospitalId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitName": { "type": "string", "maxLength": 140 },
+        "totalBeds": { "type": "number" },
+        "unitManagerName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Operational", "Partial Capacity", "Maintenance"] }
+      },
+      "required": ["id", "unitCode", "hospitalId", "unitName", "totalBeds", "status"]
+    },
+    "DialysisMachine": {
+      "title": "Dialysis Machine",
+      "description": "Hemodialysis machine asset record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assetTag": { "type": "string", "maxLength": 48 },
+        "model": { "type": "string", "maxLength": 120 },
+        "unitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["Operational", "Maintenance Due", "Offline - Service"] }
+      },
+      "required": ["id", "assetTag", "model", "unitId", "status"]
+    },
+    "StaffMember": {
+      "title": "Staff Member",
+      "description": "Non-patient clinical or accounting staff directory entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffCode": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 60 },
+        "unitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitApprovalStatus": { "type": "string", "enum": ["Approved", "Pending"] },
+        "status": { "type": "string", "enum": ["On Duty", "Off Shift", "On Leave", "Terminated"] }
+      },
+      "required": ["id", "staffCode", "fullName", "role", "unitId", "unitApprovalStatus", "status"]
+    },
+    "WeeklyRoster": {
+      "title": "Weekly Staff Roster",
+      "description": "Weekly Mon-Sun shift schedule scoped to a dialysis unit.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "unitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "weekStartDate": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["staffId", "unitId", "weekStartDate"]
+    },
+    "BillingRecord": {
+      "title": "Unit Billing Record",
+      "description": "Anonymized session batch invoice (zero patient PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "unitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionsBilled": { "type": "number" },
+        "grossAmountInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["Settled", "Pending Review", "Overdue"] }
+      },
+      "required": ["id", "invoiceNumber", "unitId", "sessionsBilled", "grossAmountInr", "status"]
+    },
+    "InventoryItem": {
+      "title": "Consumables Inventory Item",
+      "description": "Dialysis consumables stock level record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 140 },
+        "unitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quantityOnHand": { "type": "number" },
+        "status": { "type": "string", "enum": ["Adequate", "Low Stock", "Critical"] }
+      },
+      "required": ["id", "sku", "name", "unitId", "quantityOnHand", "status"]
+    },
+    "SignupRequest": {
+      "title": "Operator Sign-Up Request",
+      "description": "Pending account registration request submitted by a newly signed-up operator (contains no role or admin grant flags).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phoneNumber": { "type": "string", "maxLength": 24 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "requestedRole": { "type": "string", "enum": ["Admin", "Unit Manager", "Accountant"] },
+        "requestedUnitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["Pending", "Reviewed"] },
+        "requestedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "displayName", "status", "requestedAt"]
+    },
+    "PreApprovedOperator": {
+      "title": "Pre-Approved Operator Invite",
+      "description": "Admin-created pre-approval granting instant Unit Manager or Accountant login upon verified email or SMS OTP sign-in.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contactType": { "type": "string", "enum": ["email", "phone"] },
+        "contactValue": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["Unit Manager", "Accountant"] },
+        "unitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["Active", "Revoked"] },
+        "createdBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "contactType", "contactValue", "displayName", "role", "unitId", "status", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-managed Admin allowlist documents keyed by Firebase Auth UID."
+    },
+    "/signupRequests/{userId}": {
+      "schema": { "$ref": "#/entities/SignupRequest" },
+      "description": "Pending operator sign-up requests awaiting Admin verification."
+    },
+    "/preApprovedOperators/{inviteId}": {
+      "schema": { "$ref": "#/entities/PreApprovedOperator" },
+      "description": "Admin pre-approvals by email or mobile number for instant Unit Manager/Accountant login."
+    },
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Admin-managed role and unit assignment profiles keyed by Firebase Auth UID."
+    },
+    "/partnerHospitals/{hospitalId}": {
+      "schema": { "$ref": "#/entities/PartnerHospital" },
+      "description": "Partner nursing home directory (Admin only)."
+    },
+    "/dialysisUnits/{unitId}": {
+      "schema": { "$ref": "#/entities/DialysisUnit" },
+      "description": "Dialysis units scoped by unitId."
+    },
+    "/dialysisMachines/{machineId}": {
+      "schema": { "$ref": "#/entities/DialysisMachine" },
+      "description": "Hemodialysis machines scoped by unitId."
+    },
+    "/staffMembers/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Operational staff directory scoped by unitId."
+    },
+    "/weeklyRosters/{rosterId}": {
+      "schema": { "$ref": "#/entities/WeeklyRoster" },
+      "description": "Weekly shift rosters scoped by unitId."
+    },
+    "/billingRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/BillingRecord" },
+      "description": "Anonymized batch billing records scoped by unitId."
+    },
+    "/inventoryItems/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Dialysis consumables inventory scoped by unitId."
+    }
+  }
+}

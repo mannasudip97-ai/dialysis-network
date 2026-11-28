@@ -1,0 +1,6 @@
+{
+  "name": "Odisha Dialysis Network",
+  "description": "Centralized sample-data management prototype for partner nursing home 2-bed dialysis units across Odisha.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

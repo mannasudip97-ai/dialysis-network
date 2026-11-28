@@ -1,0 +1,338 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'manna.sudip97@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function hasProfile() {
+      return isSignedIn() && exists(/databases/$(database)/documents/userProfiles/$(request.auth.uid));
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data;
+    }
+
+    function isApprovedForUnit(unitId) {
+      return hasProfile() &&
+        myProfile().unitApprovalStatus == 'Approved' &&
+        myProfile().unitId == unitId;
+    }
+
+    function isApprovedUnitManager(unitId) {
+      return isApprovedForUnit(unitId) && myProfile().role == 'Unit Manager';
+    }
+
+    function isApprovedAccountant(unitId) {
+      return isApprovedForUnit(unitId) && myProfile().role == 'Accountant';
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'unitId', 'unitApprovalStatus']) &&
+        data.keys().hasOnly(['uid', 'email', 'phoneNumber', 'loginId', 'displayName', 'role', 'unitId', 'unitApprovalStatus', 'approvedBy', 'terminatedBy', 'terminatedAt', 'inviteId', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 24)) &&
+        (!('loginId' in data) || (data.loginId is string && data.loginId.size() > 0 && data.loginId.size() <= 80)) &&
+        (('email' in data && data.email.size() > 0) || ('phoneNumber' in data && data.phoneNumber.size() > 0)) &&
+        data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 120 &&
+        data.role in ['Admin', 'Unit Manager', 'Accountant'] &&
+        isValidId(data.unitId) &&
+        data.unitApprovalStatus in ['Approved', 'Pending', 'Terminated'] &&
+        (!('approvedBy' in data) || (data.approvedBy is string && data.approvedBy.size() <= 160)) &&
+        (!('terminatedBy' in data) || (data.terminatedBy is string && data.terminatedBy.size() <= 160)) &&
+        (!('terminatedAt' in data) || (data.terminatedAt is string && data.terminatedAt.size() <= 64)) &&
+        (!('inviteId' in data) || isValidId(data.inviteId)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidPreApprovedOperator(data) {
+      return data.keys().hasAll(['id', 'contactType', 'contactValue', 'displayName', 'role', 'unitId', 'status', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'contactType', 'contactValue', 'displayName', 'role', 'unitId', 'status', 'createdBy', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.contactType in ['email', 'phone'] &&
+        data.contactValue is string && data.contactValue.size() > 0 && data.contactValue.size() <= 160 &&
+        data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 120 &&
+        data.role in ['Unit Manager', 'Accountant'] &&
+        isValidId(data.unitId) &&
+        data.status in ['Active', 'Revoked'] &&
+        data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 160 &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64;
+    }
+
+    function matchesPreApprovedInvite(invite, data) {
+      return invite.status == 'Active' &&
+        data.role == invite.role &&
+        data.role in ['Unit Manager', 'Accountant'] &&
+        data.unitId == invite.unitId &&
+        data.unitApprovalStatus == 'Approved' &&
+        (
+          (invite.contactType == 'email' &&
+            request.auth.token.email_verified == true &&
+            request.auth.token.email.lower() == invite.contactValue &&
+            ('email' in data) && data.email.lower() == invite.contactValue) ||
+          (invite.contactType == 'phone' &&
+            request.auth.token.phone_number == invite.contactValue &&
+            ('phoneNumber' in data) && data.phoneNumber == invite.contactValue)
+        );
+    }
+
+    function isValidPartnerHospital(data) {
+      return data.keys().hasAll(['id', 'code', 'name', 'city', 'status', 'linkedUnitId']) &&
+        data.keys().hasOnly(['id', 'code', 'name', 'district', 'city', 'address', 'directorName', 'contactEmail', 'partnershipStart', 'revenueSharePct', 'status', 'linkedUnitId']) &&
+        isValidId(data.id) &&
+        data.code is string && data.code.size() > 0 && data.code.size() <= 32 &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 160 &&
+        data.city is string && data.city.size() > 0 && data.city.size() <= 80 &&
+        data.status in ['Active', 'Onboarding', 'Inactive'] &&
+        isValidId(data.linkedUnitId);
+    }
+
+    function isValidDialysisUnit(data) {
+      return data.keys().hasAll(['id', 'unitCode', 'hospitalId', 'unitName', 'totalBeds', 'status']) &&
+        data.keys().hasOnly(['id', 'unitCode', 'hospitalId', 'unitName', 'initialBedTier', 'totalBeds', 'floorWing', 'unitManagerName', 'roPlantState', 'todaySessionsCount', 'dailyCapacitySessions', 'status', 'beds']) &&
+        isValidId(data.id) &&
+        data.unitCode is string && data.unitCode.size() > 0 && data.unitCode.size() <= 40 &&
+        isValidId(data.hospitalId) &&
+        data.unitName is string && data.unitName.size() > 0 && data.unitName.size() <= 140 &&
+        data.totalBeds is int && data.totalBeds >= 1 &&
+        data.status in ['Operational', 'Partial Capacity', 'Maintenance'];
+    }
+
+    function isValidMachine(data) {
+      return data.keys().hasAll(['id', 'assetTag', 'model', 'unitId', 'status']) &&
+        data.keys().hasOnly(['id', 'assetTag', 'model', 'manufacturer', 'serialNumber', 'hospitalId', 'unitId', 'bedCode', 'operatingHours', 'lastMaintenanceDate', 'nextServiceDue', 'status']) &&
+        isValidId(data.id) &&
+        data.assetTag is string && data.assetTag.size() > 0 && data.assetTag.size() <= 48 &&
+        data.model is string && data.model.size() > 0 && data.model.size() <= 120 &&
+        isValidId(data.unitId) &&
+        data.status in ['Operational', 'Maintenance Due', 'Offline - Service'];
+    }
+
+    function isValidStaffMember(data) {
+      return data.keys().hasAll(['id', 'staffCode', 'fullName', 'role', 'unitId', 'unitApprovalStatus', 'status']) &&
+        data.keys().hasOnly(['id', 'staffCode', 'fullName', 'role', 'portalRole', 'hospitalId', 'unitId', 'unitApprovalStatus', 'shift', 'certification', 'status']) &&
+        isValidId(data.id) &&
+        data.staffCode is string && data.staffCode.size() > 0 && data.staffCode.size() <= 40 &&
+        data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120 &&
+        data.role is string && data.role.size() > 0 && data.role.size() <= 60 &&
+        isValidId(data.unitId) &&
+        data.unitApprovalStatus in ['Approved', 'Pending'] &&
+        data.status in ['On Duty', 'Off Shift', 'On Leave', 'Terminated'];
+    }
+
+    function isValidWeeklyRoster(data) {
+      return data.keys().hasAll(['staffId', 'unitId', 'weekStartDate', 'days']) &&
+        data.keys().hasOnly(['staffId', 'unitId', 'weekStartDate', 'days']) &&
+        isValidId(data.staffId) &&
+        isValidId(data.unitId) &&
+        data.weekStartDate is string && data.weekStartDate.size() > 0 && data.weekStartDate.size() <= 20 &&
+        data.days is map;
+    }
+
+    function isValidBillingRecord(data) {
+      return data.keys().hasAll(['id', 'invoiceNumber', 'unitId', 'sessionsBilled', 'grossAmountInr', 'status']) &&
+        data.keys().hasOnly(['id', 'invoiceNumber', 'hospitalId', 'unitId', 'billingPeriod', 'sessionBatchRef', 'sessionsBilled', 'ratePerSessionInr', 'grossAmountInr', 'partnerShareInr', 'networkNetInr', 'dueDate', 'status']) &&
+        isValidId(data.id) &&
+        data.invoiceNumber is string && data.invoiceNumber.size() > 0 && data.invoiceNumber.size() <= 40 &&
+        isValidId(data.unitId) &&
+        data.sessionsBilled is number && data.sessionsBilled >= 0 &&
+        data.grossAmountInr is number && data.grossAmountInr >= 0 &&
+        data.status in ['Settled', 'Pending Review', 'Overdue'];
+    }
+
+    function isValidInventoryItem(data) {
+      return data.keys().hasAll(['id', 'sku', 'name', 'unitId', 'quantityOnHand', 'status']) &&
+        data.keys().hasOnly(['id', 'sku', 'name', 'category', 'locationType', 'hospitalId', 'unitId', 'quantityOnHand', 'reorderThreshold', 'unitMeasure', 'lastRestocked', 'status']) &&
+        isValidId(data.id) &&
+        data.sku is string && data.sku.size() > 0 && data.sku.size() <= 40 &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 140 &&
+        isValidId(data.unitId) &&
+        data.quantityOnHand is number && data.quantityOnHand >= 0 &&
+        data.status in ['Adequate', 'Low Stock', 'Critical'];
+    }
+
+    function isValidSignupRequest(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'status', 'requestedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'phoneNumber', 'displayName', 'requestedRole', 'requestedUnitId', 'status', 'requestedAt']) &&
+        isValidId(data.uid) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 24)) &&
+        data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 120 &&
+        (!('requestedRole' in data) || data.requestedRole in ['Admin', 'Unit Manager', 'Accountant']) &&
+        (!('requestedUnitId' in data) || isValidId(data.requestedUnitId)) &&
+        data.status in ['Pending', 'Reviewed'] &&
+        data.requestedAt is string && data.requestedAt.size() > 0 && data.requestedAt.size() <= 64;
+    }
+
+    // Server-managed Admin allowlist: readable only by owner UID; NEVER writable from client SDKs
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // Server-side Admin verification gate (read-only by verified Admins)
+    match /systemCheck/adminGate {
+      allow get: if isAdmin();
+      allow list, write: if false;
+    }
+
+    // Pending sign-up requests (no role or admin grant fields allowed)
+    match /signupRequests/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId &&
+        isValidSignupRequest(incoming()) && incoming().uid == userId && incoming().status == 'Pending';
+      allow update: if isValidId(userId) && isValidSignupRequest(incoming()) && (
+        (isAdmin() && incoming().uid == existing().uid) ||
+        (isSignedIn() && request.auth.uid == userId && existing().status == 'Pending' &&
+          incoming().uid == existing().uid && incoming().status == 'Pending' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phoneNumber', 'displayName', 'requestedRole', 'requestedUnitId', 'requestedAt']))
+      );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Admin pre-approvals by email or mobile number for instant Unit Manager/Accountant login
+    match /preApprovedOperators/{inviteId} {
+      allow get: if isSignedIn() && isValidId(inviteId) && (
+        isAdmin() ||
+        (existing().status == 'Active' && (
+          (existing().contactType == 'email' &&
+            request.auth.token.email_verified == true &&
+            request.auth.token.email.lower() == existing().contactValue) ||
+          (existing().contactType == 'phone' &&
+            request.auth.token.phone_number == existing().contactValue)
+        ))
+      );
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(inviteId) && isValidPreApprovedOperator(incoming()) && incoming().id == inviteId;
+      allow update: if isAdmin() && isValidId(inviteId) && isValidPreApprovedOperator(incoming()) && incoming().id == existing().id;
+      allow delete: if isAdmin() && isValidId(inviteId);
+    }
+
+    // Admin-managed operator role & unit assignment profiles
+    match /userProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isValidUserProfile(incoming()) && incoming().uid == userId && (
+        isAdmin() ||
+        (isSignedIn() && request.auth.uid == userId &&
+          ('inviteId' in incoming()) &&
+          exists(/databases/$(database)/documents/preApprovedOperators/$(incoming().inviteId)) &&
+          matchesPreApprovedInvite(
+            get(/databases/$(database)/documents/preApprovedOperators/$(incoming().inviteId)).data,
+            incoming()
+          ))
+      );
+      allow update: if isAdmin() && isValidId(userId) && isValidUserProfile(incoming()) && incoming().uid == existing().uid;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Partner Hospitals: strictly Admin only
+    match /partnerHospitals/{hospitalId} {
+      allow get: if isAdmin() && isValidId(hospitalId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(hospitalId) && isValidPartnerHospital(incoming());
+      allow update: if isAdmin() && isValidId(hospitalId) && isValidPartnerHospital(incoming());
+      allow delete: if isAdmin() && isValidId(hospitalId);
+    }
+
+    // Dialysis Units: Admin or Admin-approved unit staff
+    match /dialysisUnits/{unitId} {
+      allow get: if isValidId(unitId) && (isAdmin() || isApprovedForUnit(unitId));
+      allow list: if isAdmin() || (hasProfile() && myProfile().unitApprovalStatus == 'Approved' && existing().id == myProfile().unitId);
+      allow create: if isAdmin() && isValidId(unitId) && isValidDialysisUnit(incoming());
+      allow update: if isValidId(unitId) && isValidDialysisUnit(incoming()) && (
+        isAdmin() ||
+        (isApprovedUnitManager(unitId) && incoming().diff(existing()).affectedKeys().hasOnly(['beds', 'totalBeds', 'initialBedTier', 'todaySessionsCount', 'dailyCapacitySessions', 'status']))
+      );
+      allow delete: if isAdmin() && isValidId(unitId);
+    }
+
+    // Dialysis Machines: Admin or Admin-approved unit staff
+    match /dialysisMachines/{machineId} {
+      allow get: if isValidId(machineId) && (isAdmin() || isApprovedForUnit(existing().unitId));
+      allow list: if isAdmin() || (hasProfile() && myProfile().unitApprovalStatus == 'Approved' && existing().unitId == myProfile().unitId);
+      allow create: if isValidId(machineId) && isValidMachine(incoming()) && (isAdmin() || isApprovedUnitManager(incoming().unitId));
+      allow update: if isValidId(machineId) && isValidMachine(incoming()) && (
+        isAdmin() ||
+        (isApprovedUnitManager(existing().unitId) && incoming().unitId == existing().unitId)
+      );
+      allow delete: if isAdmin() && isValidId(machineId);
+    }
+
+    // Staff Members: Add/Remove/Role selection strictly Admin only; Unit Manager can only toggle duty status
+    match /staffMembers/{staffId} {
+      allow get: if isValidId(staffId) && (isAdmin() || isApprovedForUnit(existing().unitId));
+      allow list: if isAdmin() || (hasProfile() && myProfile().unitApprovalStatus == 'Approved' && existing().unitId == myProfile().unitId);
+      allow create: if isAdmin() && isValidId(staffId) && isValidStaffMember(incoming());
+      allow update: if isValidId(staffId) && isValidStaffMember(incoming()) && (
+        isAdmin() ||
+        (isApprovedUnitManager(existing().unitId) && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+      );
+      allow delete: if isAdmin() && isValidId(staffId);
+    }
+
+    // Weekly Rosters: Admin or Approved Unit Manager only (Accountant blocked)
+    match /weeklyRosters/{rosterId} {
+      allow get: if isValidId(rosterId) && (isAdmin() || isApprovedForUnit(existing().unitId));
+      allow list: if isAdmin() || (hasProfile() && myProfile().unitApprovalStatus == 'Approved' && existing().unitId == myProfile().unitId);
+      allow create: if isValidId(rosterId) && isValidWeeklyRoster(incoming()) && (isAdmin() || isApprovedUnitManager(incoming().unitId));
+      allow update: if isValidId(rosterId) && isValidWeeklyRoster(incoming()) && (
+        isAdmin() ||
+        (isApprovedUnitManager(existing().unitId) && incoming().unitId == existing().unitId)
+      );
+      allow delete: if isAdmin() && isValidId(rosterId);
+    }
+
+    // Billing Records: Admin or Approved Unit Manager / Accountant
+    match /billingRecords/{recordId} {
+      allow get: if isValidId(recordId) && (isAdmin() || isApprovedForUnit(existing().unitId));
+      allow list: if isAdmin() || (hasProfile() && myProfile().unitApprovalStatus == 'Approved' && existing().unitId == myProfile().unitId);
+      allow create: if isValidId(recordId) && isValidBillingRecord(incoming()) && (isAdmin() || isApprovedForUnit(incoming().unitId));
+      allow update: if isValidId(recordId) && isValidBillingRecord(incoming()) && (
+        isAdmin() ||
+        (isApprovedForUnit(existing().unitId) && incoming().unitId == existing().unitId && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+      );
+      allow delete: if isAdmin() && isValidId(recordId);
+    }
+
+    // Inventory Items: Admin or Approved Unit Manager / Accountant
+    match /inventoryItems/{itemId} {
+      allow get: if isValidId(itemId) && (isAdmin() || isApprovedForUnit(existing().unitId));
+      allow list: if isAdmin() || (hasProfile() && myProfile().unitApprovalStatus == 'Approved' && existing().unitId == myProfile().unitId);
+      allow create: if isValidId(itemId) && isValidInventoryItem(incoming()) && (isAdmin() || isApprovedForUnit(incoming().unitId));
+      allow update: if isValidId(itemId) && isValidInventoryItem(incoming()) && (
+        isAdmin() ||
+        (isApprovedForUnit(existing().unitId) && incoming().unitId == existing().unitId && incoming().diff(existing()).affectedKeys().hasOnly(['quantityOnHand', 'lastRestocked', 'status']))
+      );
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+  }
+}
