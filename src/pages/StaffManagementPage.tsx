@@ -124,29 +124,29 @@ interface StaffManagementPageProps {
 
 const ROLE_CARD_STYLES: Record<UserRole, { card: string; title: string; badge: string }> = {
   Admin: {
-    card: 'border-blue-200 bg-gradient-to-br from-blue-50 to-white',
-    title: 'text-blue-800',
-    badge: 'text-blue-700',
+    card: 'border-orange-200 bg-gradient-to-br from-orange-50 via-white to-rose-50/60',
+    title: 'text-orange-900',
+    badge: 'text-orange-700',
   },
   Accountant: {
-    card: 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-white',
-    title: 'text-emerald-800',
-    badge: 'text-emerald-700',
+    card: 'border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 via-white to-pink-50/60',
+    title: 'text-fuchsia-900',
+    badge: 'text-fuchsia-700',
   },
   'Unit Manager': {
-    card: 'border-violet-200 bg-gradient-to-br from-violet-50 to-white',
-    title: 'text-violet-800',
-    badge: 'text-violet-700',
+    card: 'border-teal-200 bg-gradient-to-br from-teal-50 via-white to-emerald-50/60',
+    title: 'text-teal-900',
+    badge: 'text-teal-700',
   },
 };
 
 const SHIFT_CELL_STYLES: Record<RosterShiftValue, string> = {
-  Morning: 'border-sky-200 bg-sky-50 text-sky-900',
-  Afternoon: 'border-indigo-200 bg-indigo-50 text-indigo-900',
-  Evening: 'border-violet-200 bg-violet-50 text-violet-900',
+  Morning: 'border-amber-200 bg-amber-50 text-amber-900',
+  Afternoon: 'border-orange-200 bg-orange-50 text-orange-900',
+  Evening: 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-900',
   'Day Office': 'border-teal-200 bg-teal-50 text-teal-900',
-  Off: 'border-slate-200 bg-slate-100 text-slate-600',
-  Leave: 'border-amber-200 bg-amber-50 text-amber-800',
+  Off: 'border-stone-200 bg-stone-100 text-stone-600',
+  Leave: 'border-rose-200 bg-rose-50 text-rose-800',
 };
 
 const ROSTER_SHIFT_OPTIONS: RosterShiftValue[] = [
@@ -783,7 +783,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                   <button
                     type="button"
                     onClick={() => openCreateLoginModal({ addToStaffDirectory: true })}
-                    className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-teal-600 px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
+                    className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
                   >
                     <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Create Staff Login ID</span>
@@ -792,7 +792,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddOpen(true)}
-                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
+                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>Add Staff Member</span>
@@ -820,8 +820,8 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
               onClick={() => setPortalRoleFilter(r)}
               className={`rounded-md px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
                 portalRoleFilter === r
-                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-600 hover:text-slate-900'
+                  ? 'bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white shadow-xs'
+                  : 'bg-stone-100 text-stone-600 hover:text-stone-900'
               }`}
             >
               {r === 'ALL' ? 'All Roles' : r}
@@ -885,7 +885,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                                 onUpdateStaffRole(member.id, e.target.value as StaffRoleType)
                               }
                               aria-label={`Select role for ${member.fullName}`}
-                              className="rounded-md border border-indigo-200 bg-indigo-50/60 px-2 py-0.5 text-xs font-medium text-indigo-800 focus:border-indigo-600 focus:outline-none disabled:opacity-60"
+                              className="rounded-md border border-teal-200 bg-teal-50/70 px-2 py-0.5 text-xs font-medium text-teal-900 focus:border-teal-600 focus:outline-none disabled:opacity-60"
                             >
                               <option value="Unit Manager">Unit Manager</option>
                               <option value="Dialysis Technician">Dialysis Technician</option>
@@ -897,7 +897,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                             <span>· {member.shift} Shift</span>
                             <span className="font-mono">· {member.staffCode}</span>
                             {member.loginId && (
-                              <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-blue-700">
+                              <span className="rounded bg-orange-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-orange-700">
                                 ID: {member.loginId}
                               </span>
                             )}
@@ -1183,19 +1183,19 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
         /* View 3: Live Firebase Portal Approvals + Sample Unit Leads */
         <div className="space-y-6">
           {/* Firebase Login Access Control Header */}
-          <section className="overflow-hidden rounded-xl border border-blue-200 bg-white">
-            <div className="flex flex-col justify-between gap-3 border-b border-blue-100 bg-gradient-to-r from-blue-50/80 via-white to-teal-50/60 p-5 sm:flex-row sm:items-center">
+          <section className="overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-xs">
+            <div className="flex flex-col justify-between gap-3 border-b border-orange-100 bg-gradient-to-r from-orange-50/80 via-white to-teal-50/70 p-5 sm:flex-row sm:items-center">
               <div>
-                <h2 className="font-display text-base font-bold text-slate-900">
+                <h2 className="font-display text-base font-bold text-stone-900">
                   Unit Manager &amp; Accountant Login Approvals (Admin Only)
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-600">
+                <p className="mt-0.5 text-xs text-stone-600">
                   Only Unit Managers and Accountants approved here can log into their assigned
                   dialysis unit. Revoking access immediately blocks login.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-mono text-xs font-semibold text-blue-700 whitespace-nowrap">
+                <span className="font-mono text-xs font-semibold text-teal-800 whitespace-nowrap">
                   {portalUserProfiles.filter((p) => p.unitApprovalStatus === 'Approved').length}{' '}
                   Active Logins · {preApprovedOperators.filter((i) => i.status === 'Active').length}{' '}
                   Pre-Approved · {pendingSignupRequests.length} Pending
@@ -1204,7 +1204,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                   <button
                     type="button"
                     onClick={() => openCreateLoginModal({ addToStaffDirectory: true })}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-teal-600 px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
                   >
                     <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Create Staff Login ID &amp; Password</span>
@@ -1217,7 +1217,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                     setApproveMode('contact');
                     setManualApproveOpen(true);
                   }}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-blue-800 whitespace-nowrap hover:bg-blue-50"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-800 whitespace-nowrap hover:bg-teal-100"
                 >
                   <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Pre-Approve by Email / Mobile</span>
@@ -1326,7 +1326,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                                   }))
                                 }
                                 aria-label={`Approve role for ${req.displayName}`}
-                                className="rounded-lg border border-indigo-200 bg-indigo-50/50 px-2.5 py-1.5 text-xs font-semibold text-indigo-900 focus:border-indigo-600 focus:outline-none"
+                                className="rounded-lg border border-teal-200 bg-teal-50/60 px-2.5 py-1.5 text-xs font-semibold text-teal-900 focus:border-teal-600 focus:outline-none"
                               >
                                 <option value="Unit Manager">Unit Manager</option>
                                 <option value="Accountant">Accountant</option>
@@ -1524,7 +1524,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                                   }
                                 }}
                                 aria-label={`Portal role for ${profile.displayName}`}
-                                className="rounded-lg border border-indigo-200 bg-indigo-50/50 px-2.5 py-1.5 text-xs font-semibold text-indigo-900 focus:border-indigo-600 focus:outline-none disabled:opacity-60"
+                                className="rounded-lg border border-teal-200 bg-teal-50/60 px-2.5 py-1.5 text-xs font-semibold text-teal-900 focus:border-teal-600 focus:outline-none disabled:opacity-60"
                               >
                                 <option value="Unit Manager">Unit Manager</option>
                                 <option value="Accountant">Accountant</option>
@@ -1915,7 +1915,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                               onUpdateStaffRole(member.id, e.target.value as StaffRoleType)
                             }
                             aria-label={`Select role for ${member.fullName}`}
-                            className="rounded-md border border-indigo-200 bg-indigo-50/50 px-2 py-1 text-xs font-medium text-indigo-900 focus:border-indigo-600 focus:outline-none disabled:opacity-60"
+                            className="rounded-md border border-teal-200 bg-teal-50/60 px-2 py-1 text-xs font-medium text-teal-900 focus:border-teal-600 focus:outline-none disabled:opacity-60"
                           >
                             <option value="Unit Manager">Unit Manager</option>
                             <option value="Dialysis Technician">Dialysis Technician</option>
@@ -1930,7 +1930,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                       </td>
                       <td className="px-4 py-3.5">
                         {member.hospitalId === 'CENTRAL' ? (
-                          <span className="text-xs font-medium text-blue-700">
+                          <span className="text-xs font-medium text-teal-700">
                             Central Network Office
                           </span>
                         ) : (
@@ -2466,7 +2466,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                 <button
                   type="submit"
                   disabled={Boolean(busyUid)}
-                  className="rounded-lg bg-gradient-to-r from-blue-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-60"
+                  className="rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-60"
                 >
                   {busyUid ? 'Saving...' : 'Save Instant Pre-Approval'}
                 </button>
@@ -2558,7 +2558,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                 <button
                   type="submit"
                   disabled={Boolean(busyUid)}
-                  className="rounded-lg bg-gradient-to-r from-blue-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-60"
+                  className="rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-60"
                 >
                   {busyUid ? 'Approving...' : 'Approve & Grant Login'}
                 </button>
@@ -2804,7 +2804,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                       setCreateCredOpen(false);
                       setIssuedCredentials(null);
                     }}
-                    className="rounded-lg bg-gradient-to-r from-blue-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
+                    className="rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
                   >
                     Done
                   </button>
@@ -3121,7 +3121,7 @@ export const StaffManagementPage: React.FC<StaffManagementPageProps> = ({
                 <button
                   type="submit"
                   disabled={credSubmitting}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-60"
                 >
                   <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>

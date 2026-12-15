@@ -32,6 +32,10 @@
           "type": "string",
           "maxLength": 160
         },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
         "phoneNumber": {
           "type": "string",
           "maxLength": 24
@@ -140,7 +144,12 @@
         "role": { "type": "string", "maxLength": 60 },
         "unitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "unitApprovalStatus": { "type": "string", "enum": ["Approved", "Pending"] },
-        "status": { "type": "string", "enum": ["On Duty", "Off Shift", "On Leave", "Terminated"] }
+        "status": { "type": "string", "enum": ["On Duty", "Off Shift", "On Leave", "Terminated"] },
+        "portalUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "loginId": { "type": "string", "maxLength": 80 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "contactPhone": { "type": "string", "maxLength": 24 },
+        "terminatedAt": { "type": "string", "maxLength": 64 }
       },
       "required": ["id", "staffCode", "fullName", "role", "unitId", "unitApprovalStatus", "status"]
     },
@@ -215,9 +224,74 @@
         "createdAt": { "type": "string", "maxLength": 64 }
       },
       "required": ["id", "contactType", "contactValue", "displayName", "role", "unitId", "status", "createdBy", "createdAt"]
+    },
+    "PasswordResetToken": {
+      "title": "Password Reset Token",
+      "description": "Server-managed hashed single-use password reset token with 15-minute expiry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channel": { "type": "string", "enum": ["email", "sms"] },
+        "expiresAtMs": { "type": "number" },
+        "used": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "usedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "channel", "expiresAtMs", "used", "createdAt"]
+    },
+    "PatientRegistration": {
+      "title": "Unit Patient Registration",
+      "description": "Unit-scoped dialysis patient registration record linked to a specific dialysis unit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "registrationCode": { "type": "string", "maxLength": 40 },
+        "unitId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hospitalId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "age": { "type": "number" },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"] },
+        "phoneNumber": { "type": "string", "maxLength": 24 },
+        "emergencyContact": { "type": "string", "maxLength": 120 },
+        "accessType": { "type": "string", "enum": ["AV Fistula", "AV Graft", "Tunneled Catheter", "Temporary Catheter"] },
+        "frequency": { "type": "string", "enum": ["3x / Week", "2x / Week", "1x / Week", "SOS / Acute"] },
+        "preferredShift": { "type": "string", "enum": ["Morning", "Afternoon", "Evening"] },
+        "assignedBedCode": { "type": "string", "maxLength": 32 },
+        "nephrologistName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Active", "Scheduled", "On Hold", "Discharged"] },
+        "registrationDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "registeredBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "registrationCode",
+        "unitId",
+        "hospitalId",
+        "fullName",
+        "age",
+        "gender",
+        "bloodGroup",
+        "phoneNumber",
+        "accessType",
+        "frequency",
+        "preferredShift",
+        "status",
+        "registrationDate",
+        "registeredBy",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
+    "/passwordResetTokens/{tokenHash}": {
+      "schema": { "$ref": "#/entities/PasswordResetToken" },
+      "description": "Server-only hashed password reset tokens (never accessible from client SDKs)."
+    },
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
       "description": "Server-managed Admin allowlist documents keyed by Firebase Auth UID."
@@ -261,6 +335,10 @@
     "/inventoryItems/{itemId}": {
       "schema": { "$ref": "#/entities/InventoryItem" },
       "description": "Dialysis consumables inventory scoped by unitId."
+    },
+    "/patientRegistrations/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientRegistration" },
+      "description": "Unit-scoped patient registrations strictly isolated per dialysis unit."
     }
   }
 }

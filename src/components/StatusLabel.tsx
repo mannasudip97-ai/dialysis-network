@@ -10,29 +10,29 @@ interface StatusLabelProps {
 
 const TONE_MAP: Record<Tone, { bg: string; text: string; icon: React.ReactNode }> = {
   success: {
-    bg: 'bg-emerald-50 border-emerald-200',
-    text: 'text-emerald-800',
-    icon: <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />,
+    bg: 'bg-emerald-100/80 border-emerald-300/80',
+    text: 'text-emerald-900',
+    icon: <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />,
   },
   warning: {
-    bg: 'bg-amber-50 border-amber-200',
-    text: 'text-amber-800',
-    icon: <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />,
+    bg: 'bg-amber-100/85 border-amber-300/80',
+    text: 'text-amber-950',
+    icon: <Clock className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />,
   },
   danger: {
-    bg: 'bg-rose-50 border-rose-200',
-    text: 'text-rose-800',
-    icon: <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" aria-hidden="true" />,
+    bg: 'bg-rose-100/85 border-rose-300/80',
+    text: 'text-rose-950',
+    icon: <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-700" aria-hidden="true" />,
   },
   info: {
-    bg: 'bg-sky-50 border-sky-200',
-    text: 'text-sky-800',
-    icon: <Wrench className="h-3.5 w-3.5 shrink-0 text-sky-600" aria-hidden="true" />,
+    bg: 'bg-cyan-100/80 border-cyan-300/80',
+    text: 'text-cyan-950',
+    icon: <Wrench className="h-3.5 w-3.5 shrink-0 text-cyan-700" aria-hidden="true" />,
   },
   neutral: {
-    bg: 'bg-slate-100 border-slate-200',
-    text: 'text-slate-700',
-    icon: <Clock className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />,
+    bg: 'bg-stone-100 border-stone-300/80',
+    text: 'text-stone-800',
+    icon: <Clock className="h-3.5 w-3.5 shrink-0 text-stone-600" aria-hidden="true" />,
   },
 };
 

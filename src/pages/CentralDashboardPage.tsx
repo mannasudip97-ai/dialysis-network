@@ -56,13 +56,22 @@ interface CentralDashboardPageProps {
 }
 
 const BAR_GRADIENTS = [
-  'from-blue-600 to-cyan-400',
-  'from-teal-600 to-emerald-400',
-  'from-indigo-600 to-sky-400',
-  'from-blue-600 to-indigo-400',
-  'from-cyan-600 to-teal-400',
-  'from-violet-600 to-indigo-400',
-  'from-fuchsia-600 to-rose-400',
+  'from-rose-500 to-orange-400',
+  'from-amber-500 to-yellow-400',
+  'from-emerald-500 to-teal-400',
+  'from-cyan-500 to-sky-400',
+  'from-orange-500 to-amber-400',
+  'from-violet-600 to-purple-400',
+  'from-fuchsia-600 to-pink-500',
+];
+
+const STAFF_AVATAR_GRADIENTS = [
+  'from-orange-500 to-rose-500',
+  'from-teal-500 to-emerald-600',
+  'from-fuchsia-500 to-purple-600',
+  'from-cyan-500 to-blue-600',
+  'from-amber-500 to-orange-600',
+  'from-emerald-500 to-teal-600',
 ];
 
 export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
@@ -183,20 +192,20 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Vibrant Role Context Banner */}
-      <section className="flex flex-col justify-between gap-4 rounded-xl bg-gradient-to-r from-blue-700 via-indigo-700 to-teal-600 p-5 text-white shadow-sm sm:flex-row sm:items-center">
+      <section className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#0F766E] via-[#0E7490] to-[#7E22CE] p-5 text-white shadow-md sm:flex-row sm:items-center">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-xs font-semibold text-cyan-200">
+          <div className="flex items-center gap-2 text-xs font-semibold text-amber-200">
             <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{roleGuidance[activeRole].title} · Sample Data Prototype</span>
           </div>
-          <p className="mt-1 text-sm text-sky-50">{roleGuidance[activeRole].detail}</p>
+          <p className="mt-1 text-sm text-teal-50">{roleGuidance[activeRole].detail}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {isAdmin && onOpenCreateStaffLogin && (
             <button
               type="button"
               onClick={onOpenCreateStaffLogin}
-              className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-white/30 bg-white/15 px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap backdrop-blur-xs transition-colors hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white"
+              className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-amber-200/40 bg-amber-400/20 px-3.5 py-2 text-xs font-semibold text-amber-100 whitespace-nowrap backdrop-blur-xs transition-colors hover:bg-amber-400/30 focus-visible:outline-2 focus-visible:outline-white"
             >
               <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Create Staff Login ID</span>
@@ -205,10 +214,10 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate(roleGuidance[activeRole].targetPage)}
-            className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-blue-800 whitespace-nowrap shadow-xs transition-colors hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-white"
+            className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-teal-900 whitespace-nowrap shadow-xs transition-colors hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-white"
           >
             <span>{roleGuidance[activeRole].primaryActionLabel}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 text-orange-600" aria-hidden="true" />
           </button>
         </div>
       </section>
@@ -274,7 +283,7 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
                           }))
                         }
                         aria-label={`Select role for ${req.displayName}`}
-                        className="rounded-lg border border-indigo-200 bg-indigo-50/60 px-2.5 py-1.5 text-xs font-semibold text-indigo-900 focus:border-indigo-600 focus:outline-none"
+                        className="rounded-lg border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-xs font-semibold text-teal-900 focus:border-teal-600 focus:outline-none"
                       >
                         <option value="Unit Manager">Unit Manager</option>
                         <option value="Accountant">Accountant</option>
@@ -361,40 +370,40 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('hospitals')}
-              className="group rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-sky-50/70 p-5 text-left transition-all hover:border-blue-400 focus-visible:outline-2 focus-visible:outline-blue-600"
+              className="group overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-rose-50/70 p-5 text-left transition-all hover:border-orange-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-orange-500"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-blue-800">Total Partner Hospitals</span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
+                <span className="text-xs font-semibold text-orange-900">Total Partner Hospitals</span>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-xs">
                   <Building2 className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
-              <p className="font-display mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+              <p className="font-display mt-3 text-3xl font-bold text-stone-900 tabular-nums">
                 {totalHospitals}
               </p>
-              <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+              <div className="mt-2 flex items-center justify-between text-xs text-stone-600">
                 <span>{hospitals.filter((h) => h.status === 'Active').length} active nursing homes</span>
-                <span className="font-semibold text-blue-700 group-hover:underline">Directory →</span>
+                <span className="font-semibold text-orange-700 group-hover:underline">Directory →</span>
               </div>
             </button>
           ) : (
             <button
               type="button"
               onClick={() => onNavigate('units')}
-              className="group rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-sky-50/70 p-5 text-left transition-all hover:border-blue-400 focus-visible:outline-2 focus-visible:outline-blue-600"
+              className="group overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-rose-50/70 p-5 text-left transition-all hover:border-orange-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-orange-500"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-blue-800">Assigned Unit Code</span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
+                <span className="text-xs font-semibold text-orange-900">Assigned Unit Code</span>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-xs">
                   <Activity className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
-              <p className="font-mono mt-3 truncate text-2xl font-bold text-slate-900">
+              <p className="font-mono mt-3 truncate text-2xl font-bold text-stone-900">
                 {assignedUnit?.unitCode || '—'}
               </p>
-              <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+              <div className="mt-2 flex items-center justify-between text-xs text-stone-600">
                 <span className="truncate">{assignedUnit?.unitName}</span>
-                <span className="font-semibold text-blue-700 group-hover:underline shrink-0">
+                <span className="font-semibold text-orange-700 group-hover:underline shrink-0">
                   Details →
                 </span>
               </div>
@@ -405,20 +414,20 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('units')}
-            className="group rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 via-white to-cyan-50/70 p-5 text-left transition-all hover:border-teal-400 focus-visible:outline-2 focus-visible:outline-teal-600"
+            className="group overflow-hidden rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50 via-white to-cyan-50/70 p-5 text-left transition-all hover:border-teal-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-teal-600"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-teal-800">
+              <span className="text-xs font-semibold text-teal-900">
                 {isAdmin ? 'Total Dialysis Units' : 'Unit Bed Capacity'}
               </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-emerald-500 text-white shadow-xs">
                 <Activity className="h-4 w-4" aria-hidden="true" />
               </div>
             </div>
-            <p className="font-display mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+            <p className="font-display mt-3 text-3xl font-bold text-stone-900 tabular-nums">
               {isAdmin ? totalUnits : totalBedCount}
             </p>
-            <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+            <div className="mt-2 flex items-center justify-between text-xs text-stone-600">
               <span className="tabular-nums">
                 {isAdmin
                   ? `${totalBedCount} total beds across ${totalUnits} units`
@@ -432,22 +441,22 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('machines')}
-            className="group rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-violet-50/70 p-5 text-left transition-all hover:border-indigo-400 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            className="group overflow-hidden rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 via-white to-sky-50/70 p-5 text-left transition-all hover:border-cyan-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-cyan-600"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-indigo-800">
+              <span className="text-xs font-semibold text-cyan-900">
                 {isAdmin ? 'Total Machines' : 'Unit Machines'}
               </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-600 to-blue-600 text-white shadow-xs">
                 <Cpu className="h-4 w-4" aria-hidden="true" />
               </div>
             </div>
-            <p className="font-display mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+            <p className="font-display mt-3 text-3xl font-bold text-stone-900 tabular-nums">
               {totalMachines}
             </p>
-            <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+            <div className="mt-2 flex items-center justify-between text-xs text-stone-600">
               <span className="tabular-nums">{operationalMachines} operational (simulated)</span>
-              <span className="font-semibold text-indigo-700 group-hover:underline">Registry →</span>
+              <span className="font-semibold text-cyan-700 group-hover:underline">Registry →</span>
             </div>
           </button>
 
@@ -455,22 +464,22 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('units')}
-            className="group rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50/60 p-5 text-left transition-all hover:border-violet-400 focus-visible:outline-2 focus-visible:outline-violet-600"
+            className="group overflow-hidden rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 via-white to-pink-50/70 p-5 text-left transition-all hover:border-fuchsia-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-fuchsia-600"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-violet-800">Today&apos;s Sessions</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-white">
+              <span className="text-xs font-semibold text-fuchsia-900">Today&apos;s Sessions</span>
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-600 to-pink-500 text-white shadow-xs">
                 <CalendarCheck className="h-4 w-4" aria-hidden="true" />
               </div>
             </div>
-            <p className="font-display mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+            <p className="font-display mt-3 text-3xl font-bold text-stone-900 tabular-nums">
               {todaysSessions}
             </p>
-            <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+            <div className="mt-2 flex items-center justify-between text-xs text-stone-600">
               <span>
                 {isAdmin ? 'Sample shift allocations across units' : 'Today shift slots in this unit'}
               </span>
-              <span className="font-semibold text-violet-700 group-hover:underline">Bed Slots →</span>
+              <span className="font-semibold text-fuchsia-700 group-hover:underline">Bed Slots →</span>
             </div>
           </button>
 
@@ -478,20 +487,20 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('billing')}
-            className="group rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50/70 p-5 text-left transition-all hover:border-emerald-400 focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="group overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-lime-50/70 p-5 text-left transition-all hover:border-emerald-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-emerald-600"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-emerald-800">
+              <span className="text-xs font-semibold text-emerald-900">
                 {isAdmin ? 'Monthly Revenue' : 'Unit Monthly Revenue'}
               </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-xs">
                 <ReceiptIndianRupee className="h-4 w-4" aria-hidden="true" />
               </div>
             </div>
-            <p className="font-display mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+            <p className="font-display mt-3 text-3xl font-bold text-stone-900 tabular-nums">
               {formatInr(monthlyRevenue)}
             </p>
-            <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+            <div className="mt-2 flex items-center justify-between text-xs text-stone-600">
               <span>Nov 2026 sample batch total</span>
               <span className="font-semibold text-emerald-700 group-hover:underline">Billing →</span>
             </div>
@@ -501,24 +510,26 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('inventory')}
-            className="group rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-rose-50/60 p-5 text-left transition-all hover:border-amber-400 focus-visible:outline-2 focus-visible:outline-amber-600"
+            className="group overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-orange-50/70 p-5 text-left transition-all hover:border-amber-400 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-amber-600"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-amber-800">
+              <span className="text-xs font-semibold text-amber-900">
                 {isAdmin ? 'Stock Alerts' : 'Unit Stock Alerts'}
               </span>
               <div
-                className={`flex h-8 w-8 items-center justify-center rounded-lg text-white ${
-                  stockAlerts.length > 0 ? 'bg-amber-600' : 'bg-emerald-600'
+                className={`flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-xs ${
+                  stockAlerts.length > 0
+                    ? 'bg-gradient-to-br from-amber-500 to-orange-600'
+                    : 'bg-gradient-to-br from-emerald-500 to-teal-600'
                 }`}
               >
                 <AlertTriangle className="h-4 w-4" aria-hidden="true" />
               </div>
             </div>
-            <p className="font-display mt-3 text-3xl font-bold text-slate-900 tabular-nums">
+            <p className="font-display mt-3 text-3xl font-bold text-stone-900 tabular-nums">
               {stockAlerts.length}
             </p>
-            <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+            <div className="mt-2 flex items-center justify-between text-xs text-stone-600">
               <span>
                 {stockAlerts.filter((i) => i.status === 'Critical').length} critical ·{' '}
                 {stockAlerts.filter((i) => i.status === 'Low Stock').length} low stock
@@ -532,27 +543,27 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
       {/* Mid-Row: Session Volume Chart + Stock Alert Summary */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* 7-Day Sample Session Volume */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
+        <div className="rounded-2xl border border-stone-200 bg-white p-5 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="font-display text-base font-semibold text-slate-900">
+              <h2 className="font-display text-base font-bold text-stone-900">
                 {isAdmin
                   ? '7-Day Network Session Volume (Sample)'
                   : `7-Day Unit Session Volume · ${assignedUnit?.unitCode}`}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-stone-500">
                 {isAdmin
                   ? 'Aggregate anonymized hemodialysis shifts across partner 2-bed units'
                   : 'Anonymized hemodialysis shift counts for your assigned unit only'}
               </p>
             </div>
-            <div className="rounded-lg bg-indigo-50 px-3 py-1.5 text-right">
-              <p className="font-mono text-xs font-semibold text-indigo-700 tabular-nums">
+            <div className="rounded-xl bg-gradient-to-r from-orange-50 to-amber-50 px-3 py-1.5 text-right border border-orange-200/70">
+              <p className="font-mono text-xs font-semibold text-orange-800 tabular-nums">
                 {hoveredDay
                   ? `${hoveredDay.dayLabel}: ${hoveredDay.sessions} sessions`
                   : `${todaysSessions} sessions today`}
               </p>
-              <p className="text-[11px] font-medium text-emerald-700 tabular-nums">
+              <p className="text-[11px] font-medium text-teal-700 tabular-nums">
                 {hoveredDay ? formatInr(hoveredDay.revenueInr) : 'Hover bar for daily figure'}
               </p>
             </div>
@@ -796,13 +807,13 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
         </section>
 
         {/* Admin Live Staff Roster by Unit */}
-        <section className="overflow-hidden rounded-xl border border-violet-200 bg-white">
-          <div className="flex flex-col justify-between gap-4 border-b border-violet-100 bg-gradient-to-r from-violet-50/70 via-white to-indigo-50/50 p-5 sm:flex-row sm:items-center">
+        <section className="overflow-hidden rounded-2xl border border-fuchsia-200 bg-white">
+          <div className="flex flex-col justify-between gap-4 border-b border-fuchsia-100 bg-gradient-to-r from-fuchsia-50/70 via-white to-orange-50/60 p-5 sm:flex-row sm:items-center">
             <div>
-              <h2 className="font-display text-base font-semibold text-slate-900">
+              <h2 className="font-display text-base font-bold text-stone-900">
                 Staff Working by Unit (Sample Roster)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-0.5 text-xs text-stone-600">
                 Select any dialysis unit to inspect who is currently on duty, their role, and shift
               </p>
             </div>
@@ -812,7 +823,7 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
                 value={rosterUnitId}
                 onChange={(e) => setRosterUnitId(e.target.value)}
                 aria-label="Select dialysis unit to view working staff"
-                className="rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-violet-600 focus:outline-none"
+                className="rounded-lg border border-fuchsia-200 bg-white px-3 py-2 text-xs font-semibold text-stone-800 focus:border-fuchsia-600 focus:outline-none"
               >
                 <option value="ALL">All Units ({staff.length} Staff)</option>
                 {units.map((u) => (
@@ -826,7 +837,7 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
                 onClick={() =>
                   onNavigate('staff', undefined, rosterUnitId === 'ALL' ? undefined : rosterUnitId)
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-violet-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-800 whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-fuchsia-600 to-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 whitespace-nowrap shadow-xs"
               >
                 <span>Open Full Staff Roster</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -837,21 +848,35 @@ export const CentralDashboardPage: React.FC<CentralDashboardPageProps> = ({
           <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
             {staff
               .filter((m) => (rosterUnitId === 'ALL' ? true : m.unitId === rosterUnitId))
-              .map((member) => {
+              .map((member, idx) => {
                 const unitObj = units.find((u) => u.id === member.unitId);
+                const avatarGradient = STAFF_AVATAR_GRADIENTS[idx % STAFF_AVATAR_GRADIENTS.length];
+                const initials = member.fullName
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((p) => p[0]?.toUpperCase() || '')
+                  .join('');
                 return (
                   <div
                     key={member.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3.5"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FFFDF9] p-3.5 transition-colors hover:border-orange-300"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {member.fullName}
-                      </p>
-                      <p className="truncate text-xs text-indigo-700 font-medium">{member.role}</p>
-                      <p className="mt-0.5 truncate font-mono text-[11px] text-slate-500">
-                        {unitObj ? unitObj.unitCode : 'Central HQ'} · {member.shift}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${avatarGradient} text-xs font-bold text-white shadow-xs`}
+                        aria-hidden="true"
+                      >
+                        {initials || 'ST'}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-stone-900">
+                          {member.fullName}
+                        </p>
+                        <p className="truncate text-xs font-medium text-teal-700">{member.role}</p>
+                        <p className="mt-0.5 truncate font-mono text-[11px] text-stone-500">
+                          {unitObj ? unitObj.unitCode : 'Central HQ'} · {member.shift}
+                        </p>
+                      </div>
                     </div>
                     <StatusLabel
                       label={member.status}

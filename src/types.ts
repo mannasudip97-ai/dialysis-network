@@ -15,6 +15,7 @@ export interface SignupRequestRecord {
 export interface PortalUserProfile {
   uid: string;
   email?: string;
+  contactEmail?: string;
   phoneNumber?: string;
   loginId?: string;
   displayName: string;
@@ -45,11 +46,13 @@ export type PageId =
   | 'dashboard'
   | 'hospitals'
   | 'units'
+  | 'patients'
   | 'machines'
   | 'staff'
   | 'billing'
   | 'inventory'
-  | 'reports';
+  | 'reports'
+  | 'roles';
 
 export type HospitalStatus = 'Active' | 'Onboarding' | 'Inactive';
 
@@ -190,3 +193,140 @@ export interface WeeklyStaffRosterEntry {
   weekStartDate: string;
   days: Record<RosterDayKey, RosterShiftValue>;
 }
+
+export type DemoManagedRole =
+  | 'Super Admin'
+  | 'Unit Manager'
+  | 'Accountant'
+  | 'Clinical Staff';
+
+export type DemoAssignableRole = Exclude<DemoManagedRole, 'Super Admin'>;
+
+export interface DemoRoleUser {
+  id: string;
+  staffCode: string;
+  fullName: string;
+  workEmail: string;
+  role: DemoManagedRole;
+  hospitalId: string;
+  unitId: string;
+  status: 'Active' | 'Pending Review' | 'Demo Preview';
+  lastActiveLabel: string;
+}
+
+export interface DemoRolePermissionSpec {
+  role: DemoManagedRole;
+  scopeLabel: string;
+  summary: string;
+  selfGrantAllowed: boolean;
+  allowedModules: {
+    pageId: PageId;
+    label: string;
+    access: 'Full Control' | 'Unit Scoped' | 'Read Only' | 'Restricted';
+  }[];
+  permissions: {
+    capability: string;
+    granted: boolean;
+    note: string;
+  }[];
+}
+
+export type PatientGender = 'Male' | 'Female' | 'Other';
+
+export type BloodGroup =
+  | 'A+'
+  | 'A-'
+  | 'B+'
+  | 'B-'
+  | 'AB+'
+  | 'AB-'
+  | 'O+'
+  | 'O-'
+  | 'Unknown';
+
+export type DialysisAccessType =
+  | 'AV Fistula'
+  | 'AV Graft'
+  | 'Tunneled Catheter'
+  | 'Temporary Catheter';
+
+export type DialysisFrequency = '3x / Week' | '2x / Week' | '1x / Week' | 'SOS / Acute';
+
+export type PatientRegistrationStatus = 'Active' | 'Scheduled' | 'On Hold' | 'Discharged';
+
+export interface PatientRegistration {
+  id: string;
+  registrationCode: string;
+  unitId: string;
+  hospitalId: string;
+  fullName: string;
+  age: number;
+  gender: PatientGender;
+  bloodGroup: BloodGroup;
+  phoneNumber: string;
+  emergencyContact?: string;
+  accessType: DialysisAccessType;
+  frequency: DialysisFrequency;
+  preferredShift: 'Morning' | 'Afternoon' | 'Evening';
+  assignedBedCode?: string;
+  nephrologistName?: string;
+  status: PatientRegistrationStatus;
+  registrationDate: string;
+  notes?: string;
+  registeredBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PatientRegistrationInput {
+  unitId: string;
+  fullName: string;
+  age: number;
+  gender: PatientGender;
+  bloodGroup: BloodGroup;
+  phoneNumber: string;
+  emergencyContact?: string;
+  accessType: DialysisAccessType;
+  frequency: DialysisFrequency;
+  preferredShift: 'Morning' | 'Afternoon' | 'Evening';
+  assignedBedCode?: string;
+  nephrologistName?: string;
+  status: PatientRegistrationStatus;
+  registrationDate: string;
+  notes?: string;
+}
+
+export type DialysisSessionStatus = 'In Progress' | 'Completed' | 'Cancelled';
+
+export interface DialysisSessionRecord {
+  id: string;
+  sessionCode: string;
+  unitId: string;
+  hospitalId: string;
+  patientId: string;
+  patientRegCode: string;
+  patientName: string;
+  bedCode: string;
+  machineAssetTag?: string;
+  shift: 'Morning' | 'Afternoon' | 'Evening';
+  sessionDate: string;
+  startedAt: string;
+  completedAt?: string;
+  preWeightKg?: number;
+  postWeightKg?: number;
+  bpReading?: string;
+  notes?: string;
+  startedBy: string;
+  status: DialysisSessionStatus;
+}
+
+export interface StartDialysisSessionInput {
+  unitId: string;
+  patientId: string;
+  bedCode: string;
+  shift: 'Morning' | 'Afternoon' | 'Evening';
+  preWeightKg?: number;
+  bpReading?: string;
+  notes?: string;
+}
+

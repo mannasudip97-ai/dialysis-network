@@ -35,29 +35,29 @@ const REPORT_META: Record<
   unit_utilization: {
     title: '2-Bed Unit Utilization Report',
     subtitle: 'Daily session utilization and RO plant status.',
-    activeCard: 'border-teal-500 bg-gradient-to-br from-teal-50 to-cyan-50/70',
-    idleCard: 'border-slate-200 bg-white hover:border-teal-300',
+    activeCard: 'border-teal-500 bg-gradient-to-br from-teal-50 to-cyan-50/80 shadow-xs',
+    idleCard: 'border-stone-200 bg-white hover:border-teal-300',
     labelColor: 'text-teal-700',
   },
   financial_settlement: {
     title: 'Monthly Revenue & Settlement Ledger',
     subtitle: 'Anonymized session batch revenue split.',
-    activeCard: 'border-emerald-500 bg-gradient-to-br from-emerald-50 to-teal-50/70',
-    idleCard: 'border-slate-200 bg-white hover:border-emerald-300',
+    activeCard: 'border-emerald-500 bg-gradient-to-br from-emerald-50 to-lime-50/70 shadow-xs',
+    idleCard: 'border-stone-200 bg-white hover:border-emerald-300',
     labelColor: 'text-emerald-700',
   },
   machine_pm: {
     title: 'Machine Preventive Maintenance Audit',
     subtitle: 'Simulated hemodialysis machine operating hours and next PM schedules.',
-    activeCard: 'border-indigo-500 bg-gradient-to-br from-indigo-50 to-blue-50/70',
-    idleCard: 'border-slate-200 bg-white hover:border-indigo-300',
-    labelColor: 'text-indigo-700',
+    activeCard: 'border-fuchsia-500 bg-gradient-to-br from-fuchsia-50 to-rose-50/70 shadow-xs',
+    idleCard: 'border-stone-200 bg-white hover:border-fuchsia-300',
+    labelColor: 'text-fuchsia-700',
   },
   stock_audit: {
     title: 'Consumable Inventory & Alert Summary',
     subtitle: 'Stock quantities versus reorder thresholds.',
-    activeCard: 'border-amber-500 bg-gradient-to-br from-amber-50 to-orange-50/70',
-    idleCard: 'border-slate-200 bg-white hover:border-amber-300',
+    activeCard: 'border-amber-500 bg-gradient-to-br from-amber-50 to-orange-50/80 shadow-xs',
+    idleCard: 'border-stone-200 bg-white hover:border-amber-300',
     labelColor: 'text-amber-700',
   },
 };
@@ -258,12 +258,12 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
       </div>
 
       {/* Report Action Bar */}
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center">
         <div>
-          <h2 className="font-display text-base font-bold text-slate-900">
+          <h2 className="font-display text-base font-bold text-stone-900">
             {REPORT_META[selectedReport].title}
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">{REPORT_META[selectedReport].subtitle}</p>
+          <p className="mt-0.5 text-xs text-stone-500">{REPORT_META[selectedReport].subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -272,7 +272,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
               value={hospitalFilter}
               onChange={(e) => setHospitalFilter(e.target.value)}
               aria-label="Filter report by partner hospital"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-blue-600 focus:outline-none"
+              className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-800 focus:border-teal-600 focus:outline-none"
             >
               <option value="ALL">All Partner Hospitals</option>
               {hospitals.map((h) => (
@@ -290,16 +290,16 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 whitespace-nowrap hover:bg-slate-50"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-xs font-medium text-stone-700 whitespace-nowrap hover:bg-stone-50"
           >
-            <Printer className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+            <Printer className="h-3.5 w-3.5 text-fuchsia-600" aria-hidden="true" />
             <span>Print Summary</span>
           </button>
 
           <button
             type="button"
             onClick={handleDownloadCsv}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Download CSV</span>
@@ -308,10 +308,10 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
       </div>
 
       {/* Preview Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-blue-50/70 via-white to-teal-50/70 px-5 py-3 text-xs text-slate-600">
+      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
+        <div className="flex items-center justify-between border-b border-stone-200 bg-gradient-to-r from-orange-50/70 via-white to-teal-50/70 px-5 py-3 text-xs text-stone-600">
           <span>
-            Showing <strong className="font-mono text-blue-700">{payload.rows.length}</strong> sample
+            Showing <strong className="font-mono text-orange-700">{payload.rows.length}</strong> sample
             rows · Non-clinical aggregate export
           </span>
           <span>
@@ -325,7 +325,7 @@ export const ReportsPage: React.FC<ReportsPageProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-semibold text-slate-700">
+              <tr className="border-b border-stone-200 bg-stone-50/90 text-xs font-semibold text-stone-700">
                 {payload.headers.map((header) => (
                   <th key={header} className="px-4 py-3 first:px-5 last:px-5">
                     {header}

@@ -25,12 +25,12 @@ interface PartnerHospitalsPageProps {
 }
 
 const CARD_TOP_ACCENTS = [
-  'from-blue-600 to-cyan-500',
-  'from-teal-600 to-emerald-500',
-  'from-indigo-600 to-violet-500',
-  'from-sky-600 to-blue-500',
-  'from-violet-600 to-fuchsia-500',
-  'from-emerald-600 to-teal-500',
+  'from-orange-500 to-rose-500',
+  'from-teal-500 to-emerald-500',
+  'from-fuchsia-500 to-purple-600',
+  'from-amber-500 to-orange-500',
+  'from-cyan-500 to-blue-600',
+  'from-emerald-500 to-teal-600',
 ];
 
 export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
@@ -62,7 +62,7 @@ export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
     initialBedInput: '2',
   });
 
-  const parsedInitialBeds = Math.max(1, parseInt(formState.initialBedInput, 10) || 1);
+  const parsedInitialBeds = Math.min(20, Math.max(1, parseInt(formState.initialBedInput, 10) || 1));
 
   const filteredHospitals = hospitals.filter((h) => {
     const matchesStatus = statusFilter === 'ALL' || h.status === statusFilter;
@@ -111,11 +111,11 @@ export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-blue-200/80 bg-white p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-orange-200/80 bg-white p-5 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-blue-500"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-orange-500"
               aria-hidden="true"
             />
             <input
@@ -123,11 +123,11 @@ export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search nursing home, city, or code..."
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="w-full rounded-lg border border-stone-300 bg-white py-2 pr-3 pl-9 text-sm text-stone-900 focus:border-orange-500 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+          <div className="flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-100 p-1">
             {(['ALL', 'Active', 'Onboarding', 'Inactive'] as const).map((status) => (
               <button
                 key={status}
@@ -135,8 +135,8 @@ export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
                 onClick={() => setStatusFilter(status)}
                 className={`rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                   statusFilter === status
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-xs'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 {status === 'ALL' ? 'All' : status}
@@ -148,7 +148,7 @@ export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
         <button
           type="button"
           onClick={() => setAddModalOpen(true)}
-          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-blue-600"
+          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-teal-600"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Partner Hospital</span>
@@ -364,7 +364,7 @@ export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedHospitalId(null)}
-                className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                className="rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
               >
                 Done
               </button>
@@ -543,12 +543,13 @@ export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700">
-                Initial Dialysis Beds (No Limit)
+                Initial Dialysis Beds (1–20)
               </label>
               <div className="mt-1 flex items-center gap-2">
                 <input
                   type="number"
                   min={1}
+                  max={20}
                   required
                   value={formState.initialBedInput}
                   onChange={(e) =>
@@ -558,14 +559,17 @@ export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
                     })
                   }
                   onBlur={() => {
-                    if (!formState.initialBedInput || parseInt(formState.initialBedInput, 10) < 1) {
+                    const parsed = parseInt(formState.initialBedInput, 10);
+                    if (Number.isNaN(parsed) || parsed < 1) {
                       setFormState({ ...formState, initialBedInput: '1' });
+                    } else if (parsed > 20) {
+                      setFormState({ ...formState, initialBedInput: '20' });
                     }
                   }}
-                  className="w-24 rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-blue-600 focus:outline-none"
+                  className="w-20 rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-blue-600 focus:outline-none"
                 />
-                <div className="flex gap-1">
-                  {[2, 4, 10].map((preset) => (
+                <div className="flex flex-wrap gap-1">
+                  {[2, 4, 10, 16, 20].map((preset) => (
                     <button
                       key={preset}
                       type="button"
@@ -596,7 +600,7 @@ export const PartnerHospitalsPage: React.FC<PartnerHospitalsPageProps> = ({
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-gradient-to-r from-blue-600 to-teal-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
+              className="rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
             >
               Create Hospital &amp; {parsedInitialBeds}-Bed Unit
             </button>

@@ -97,14 +97,14 @@ export const MachineManagementPage: React.FC<MachineManagementPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Simulated Device Disclaimer */}
-      <div className="flex items-start gap-3 rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-blue-50/70 to-white p-4 text-xs text-indigo-950">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
+      <div className="flex items-start gap-3 rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50 via-teal-50/70 to-amber-50/50 p-4 text-xs text-cyan-950">
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700" aria-hidden="true" />
         <div>
           <p className="font-semibold">
             Simulated Asset Registry Only
             {!isAdmin && assignedUnit ? ` · Scoped to ${assignedUnit.unitCode}` : ''}
           </p>
-          <p className="mt-0.5 text-indigo-900/80">
+          <p className="mt-0.5 text-cyan-900/80">
             This prototype tracks sample hemodialysis equipment inventory and preventive maintenance
             logs. It does not connect to or read telemetry from real medical devices.
           </p>
@@ -113,28 +113,28 @@ export const MachineManagementPage: React.FC<MachineManagementPageProps> = ({
 
       {/* Fleet Summary Strip */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-4">
-          <p className="text-xs font-semibold text-indigo-700">
+        <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 to-white p-4">
+          <p className="text-xs font-semibold text-cyan-800">
             {isAdmin ? 'Total Machines' : 'Unit Machines'}
           </p>
-          <p className="font-display mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">
+          <p className="font-display mt-1.5 text-2xl font-bold text-stone-900 tabular-nums">
             {roleScopedMachines.length}
           </p>
         </div>
-        <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4">
-          <p className="text-xs font-semibold text-emerald-700">Operational</p>
+        <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4">
+          <p className="text-xs font-semibold text-emerald-800">Operational</p>
           <p className="font-display mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">
             {operationalCount}
           </p>
         </div>
-        <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-4">
-          <p className="text-xs font-semibold text-amber-700">Maintenance Due</p>
+        <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-4">
+          <p className="text-xs font-semibold text-amber-800">Maintenance Due</p>
           <p className="font-display mt-1.5 text-2xl font-bold text-amber-700 tabular-nums">
             {dueCount}
           </p>
         </div>
-        <div className="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-4">
-          <p className="text-xs font-semibold text-rose-700">Offline - Service</p>
+        <div className="rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-4">
+          <p className="text-xs font-semibold text-rose-800">Offline - Service</p>
           <p className="font-display mt-1.5 text-2xl font-bold text-rose-700 tabular-nums">
             {offlineCount}
           </p>
@@ -186,8 +186,8 @@ export const MachineManagementPage: React.FC<MachineManagementPageProps> = ({
                 onClick={() => setStatusFilter(st)}
                 className={`rounded-md px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                   statusFilter === st
-                    ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-xs'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 {st === 'ALL' ? 'All' : st}
@@ -199,7 +199,7 @@ export const MachineManagementPage: React.FC<MachineManagementPageProps> = ({
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
+          className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shadow-xs hover:opacity-95"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Register Machine</span>
@@ -207,11 +207,11 @@ export const MachineManagementPage: React.FC<MachineManagementPageProps> = ({
       </div>
 
       {/* Machine Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-indigo-50/60 text-xs font-semibold text-slate-700">
+              <tr className="border-b border-stone-200 bg-gradient-to-r from-teal-50/80 via-cyan-50/50 to-orange-50/40 text-xs font-semibold text-stone-700">
                 <th className="px-5 py-3">Asset &amp; Serial</th>
                 <th className="px-4 py-3">Model (Sample)</th>
                 <th className="px-4 py-3">Assigned Unit &amp; Bed</th>
@@ -221,14 +221,14 @@ export const MachineManagementPage: React.FC<MachineManagementPageProps> = ({
                 <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-stone-100 text-sm">
               {filteredMachines.map((machine) => {
                 const hospital = hospitals.find((h) => h.id === machine.hospitalId);
                 const unit = units.find((u) => u.id === machine.unitId);
                 return (
-                  <tr key={machine.id} className="hover:bg-indigo-50/30">
+                  <tr key={machine.id} className="hover:bg-teal-50/30">
                     <td className="px-5 py-3.5">
-                      <p className="font-mono text-xs font-semibold text-indigo-700">
+                      <p className="font-mono text-xs font-semibold text-teal-700">
                         {machine.assetTag}
                       </p>
                       <p className="font-mono text-xs text-slate-500">{machine.serialNumber}</p>
@@ -408,7 +408,7 @@ export const MachineManagementPage: React.FC<MachineManagementPageProps> = ({
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
+              className="rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
             >
               Add Machine Entry
             </button>

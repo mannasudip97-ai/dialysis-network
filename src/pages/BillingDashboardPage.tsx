@@ -114,9 +114,9 @@ export const BillingDashboardPage: React.FC<BillingDashboardPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Role Permission Placeholder Notice */}
-      <div className="flex flex-col justify-between gap-3 rounded-xl bg-gradient-to-r from-emerald-700 via-teal-700 to-cyan-700 p-4 text-white sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#065F46] via-[#0F766E] to-[#0E7490] p-5 text-white shadow-sm sm:flex-row sm:items-center">
         <div className="flex items-start gap-2.5 text-xs">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-200" aria-hidden="true" />
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
           <div>
             <p className="font-semibold">
               {activeRole === 'Accountant'
@@ -132,47 +132,47 @@ export const BillingDashboardPage: React.FC<BillingDashboardPageProps> = ({
             </p>
           </div>
         </div>
-        <span className="font-mono text-xs font-semibold text-cyan-200 whitespace-nowrap">
+        <span className="font-mono text-xs font-semibold text-amber-200 whitespace-nowrap">
           Cycle: Nov 2026 (Sample)
         </span>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5">
+        <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5">
           <p className="text-xs font-semibold text-emerald-800">
             {isAdmin ? 'Monthly Gross Revenue' : 'Unit Gross Revenue'}
           </p>
-          <p className="font-display mt-2 text-2xl font-bold text-slate-900 tabular-nums">
+          <p className="font-display mt-2 text-2xl font-bold text-stone-900 tabular-nums">
             {formatInr(grossTotal)}
           </p>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-stone-600">
             {roleScopedBilling.reduce((s, r) => s + r.sessionsBilled, 0)} sample sessions billed
           </p>
         </div>
 
-        <div className="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-5">
-          <p className="text-xs font-semibold text-sky-800">Partner Share</p>
-          <p className="font-display mt-2 text-2xl font-bold text-slate-900 tabular-nums">
+        <div className="rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-5">
+          <p className="text-xs font-semibold text-teal-800">Partner Share</p>
+          <p className="font-display mt-2 text-2xl font-bold text-stone-900 tabular-nums">
             {formatInr(partnerShareTotal)}
           </p>
-          <p className="mt-1 text-xs text-slate-600">MoU revenue split</p>
+          <p className="mt-1 text-xs text-stone-600">MoU revenue split</p>
         </div>
 
-        <div className="rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-5">
-          <p className="text-xs font-semibold text-indigo-800">Network Operating Net</p>
-          <p className="font-display mt-2 text-2xl font-bold text-indigo-700 tabular-nums">
+        <div className="rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 to-white p-5">
+          <p className="text-xs font-semibold text-fuchsia-800">Network Operating Net</p>
+          <p className="font-display mt-2 text-2xl font-bold text-fuchsia-700 tabular-nums">
             {formatInr(networkNetTotal)}
           </p>
-          <p className="mt-1 text-xs text-slate-600">Covers machines, staff &amp; consumables</p>
+          <p className="mt-1 text-xs text-stone-600">Covers machines, staff &amp; consumables</p>
         </div>
 
-        <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-5">
+        <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-5">
           <p className="text-xs font-semibold text-amber-800">Pending / Overdue Balance</p>
           <p className="font-display mt-2 text-2xl font-bold text-amber-700 tabular-nums">
             {formatInr(pendingAmount)}
           </p>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-stone-600">
             {roleScopedBilling.filter((r) => r.status !== 'Settled').length} open settlement batches
           </p>
         </div>

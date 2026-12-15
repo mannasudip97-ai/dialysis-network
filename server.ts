@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import crypto from 'crypto';
-import fs from 'fs';
+import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
@@ -10,150 +10,35 @@ import nodemailer from 'nodemailer';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-interface FirebaseAppletConfig {
-  projectId?: string;
-  firestoreDatabaseId?: string;
-}
-
-interface DecodedFirebaseToken {
-  aud?: string;
-  iss?: string;
-  sub?: string;
-  exp?: number;
-  iat?: number;
+interface LocalServerOperator {
+  uid: string;
+  displayName: string;
   email?: string;
-  email_verified?: boolean;
+  contactEmail?: string;
+  phoneNumber?: string;
+  loginId?: string;
+  role: 'Admin' | 'Unit Manager' | 'Accountant';
+  unitId: string;
+  unitApprovalStatus: 'Approved' | 'Pending' | 'Terminated';
+  passwordHash: string;
+  updatedAt: string;
 }
 
-interface CertCache {
-  certs: Record<string, string>;
+interface LocalResetTokenRecord {
+  uid: string;
+  channel: 'email' | 'sms';
   expiresAtMs: number;
+  used: boolean;
+  createdAt: string;
+  usedAt?: string;
 }
 
-let cachedCerts: CertCache | null = null;
-
-function readFirebaseProjectConfig(): { projectId: string; databaseId: string } {
-  const envProjectId = process.env.VITE_FIREBASE_PROJECT_ID?.trim();
-  const envDbId = process.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID?.trim();
-  if (envProjectId) {
-    return { projectId: envProjectId, databaseId: envDbId || '(default)' };
-  }
-  try {
-    const configPath = path.resolve(__dirname, 'firebase-applet-config.json');
-    const raw = fs.readFileSync(configPath, 'utf-8');
-    const parsed = JSON.parse(raw) as FirebaseAppletConfig;
-    return {
-      projectId: (parsed.projectId || '').trim(),
-      databaseId: (parsed.firestoreDatabaseId || '(default)').trim() || '(default)',
-    };
-  } catch {
-    return { projectId: '', databaseId: '(default)' };
-  }
-}
-
-function decodeBase64Url(input: string): Buffer {
-  const normalized = input.replace(/-/g, '+').replace(/_/g, '/');
-  const pad = normalized.length % 4;
-  const padded = pad ? normalized + '='.repeat(4 - pad) : normalized;
-  return Buffer.from(padded, 'base64');
-}
-
-async function getFirebasePublicCerts(): Promise<Record<string, string>> {
-  const now = Date.now();
-  if (cachedCerts && now < cachedCerts.expiresAtMs) {
-    return cachedCerts.certs;
-  }
-  const resp = await fetch(
-    'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
-  );
-  if (!resp.ok) {
-    throw new Error('Unable to fetch Firebase verification certificates.');
-  }
-  const certs = (await resp.json()) as Record<string, string>;
-  const cacheControl = resp.headers.get('cache-control') || '';
-  const maxAgeMatch = cacheControl.match(/max-age=(\d+)/i);
-  const maxAgeSec = maxAgeMatch ? Number(maxAgeMatch[1]) : 3600;
-  cachedCerts = {
-    certs,
-    expiresAtMs: now + Math.max(60, maxAgeSec) * 1000,
-  };
-  return certs;
-}
-
-async function verifyAdminFirebaseToken(idToken: string): Promise<DecodedFirebaseToken> {
-  const parts = idToken.split('.');
-  if (parts.length !== 3) {
-    throw new Error('Invalid Firebase ID token format.');
-  }
-  const [headerB64, payloadB64, sigB64] = parts;
-  const header = JSON.parse(decodeBase64Url(headerB64).toString('utf-8')) as {
-    alg?: string;
-    kid?: string;
-  };
-  const payload = JSON.parse(decodeBase64Url(payloadB64).toString('utf-8')) as DecodedFirebaseToken;
-
-  if (header.alg !== 'RS256' || !header.kid) {
-    throw new Error('Unsupported token signature algorithm.');
-  }
-
-  const { projectId, databaseId } = readFirebaseProjectConfig();
-  if (!projectId) {
-    throw new Error('Firebase project configuration is missing on server.');
-  }
-
-  const certs = await getFirebasePublicCerts();
-  const certPem = certs[header.kid];
-  if (!certPem) {
-    throw new Error('Token signing key not recognized.');
-  }
-
-  const verifier = crypto.createVerify('RSA-SHA256');
-  verifier.update(`${headerB64}.${payloadB64}`);
-  verifier.end();
-  const isSignatureValid = verifier.verify(certPem, decodeBase64Url(sigB64));
-  if (!isSignatureValid) {
-    throw new Error('Invalid Firebase ID token signature.');
-  }
-
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (payload.aud !== projectId) {
-    throw new Error('Token audience mismatch.');
-  }
-  if (payload.iss !== `https://securetoken.google.com/${projectId}`) {
-    throw new Error('Token issuer mismatch.');
-  }
-  if (typeof payload.sub !== 'string' || !payload.sub) {
-    throw new Error('Token subject missing.');
-  }
-  if (typeof payload.exp !== 'number' || payload.exp <= nowSec) {
-    throw new Error('Firebase session expired. Please refresh and try again.');
-  }
-  if (typeof payload.iat !== 'number' || payload.iat > nowSec + 300) {
-    throw new Error('Token issued-at timestamp invalid.');
-  }
-
-  const isBootstrapOwner =
-    payload.email?.toLowerCase() === 'manna.sudip97@gmail.com' &&
-    payload.email_verified === true;
-
-  if (!isBootstrapOwner) {
-    const adminDocUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-      projectId
-    )}/databases/${encodeURIComponent(databaseId)}/documents/admins/${encodeURIComponent(
-      payload.sub
-    )}`;
-    const adminResp = await fetch(adminDocUrl, {
-      headers: {
-        Authorization: `Bearer ${idToken}`,
-      },
-    });
-    if (!adminResp.ok) {
-      throw new Error('Admin privileges required to dispatch staff credentials.');
-    }
-  }
-
-  return payload;
-}
+const localOperatorsByUid = new Map<string, LocalServerOperator>();
+const localResetTokensByHash = new Map<string, LocalResetTokenRecord>();
+const pendingPasswordUpdates = new Map<
+  string,
+  { uid: string; passwordHash: string; updatedAt: string }
+>();
 
 function escapeHtml(value: string): string {
   return value
@@ -433,27 +318,355 @@ async function dispatchSmsCredentials(params: {
   };
 }
 
+const NEUTRAL_RESET_MESSAGE =
+  'If an active (non-terminated) account matches those details, a secure password reset link has been sent to its registered email or SMS.';
+const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
+const RESET_WINDOW_MS = 10 * 60 * 1000;
+const resetIdentifierHits = new Map<string, number[]>();
+const resetIpHits = new Map<string, number[]>();
+
+function isEmailGatewayConfigured(): boolean {
+  return Boolean(
+    (process.env.SMTP_HOST?.trim() &&
+      process.env.SMTP_USER?.trim() &&
+      process.env.SMTP_PASS?.trim()) ||
+      process.env.RESEND_API_KEY?.trim()
+  );
+}
+
+function isSmsGatewayConfigured(): boolean {
+  return Boolean(
+    (process.env.TWILIO_ACCOUNT_SID?.trim() &&
+      process.env.TWILIO_AUTH_TOKEN?.trim() &&
+      process.env.TWILIO_FROM_NUMBER?.trim()) ||
+      process.env.FAST2SMS_API_KEY?.trim()
+  );
+}
+
+function getClientIp(req: Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  const firstForwarded = Array.isArray(forwarded)
+    ? forwarded[0]
+    : typeof forwarded === 'string'
+    ? forwarded.split(',')[0]
+    : '';
+  return (firstForwarded || req.ip || req.socket.remoteAddress || 'unknown').trim().slice(0, 64);
+}
+
+function recordHitWithinLimit(
+  store: Map<string, number[]>,
+  key: string,
+  maxHits: number
+): boolean {
+  const now = Date.now();
+  const cutoff = now - RESET_WINDOW_MS;
+  if (store.size > 1000) {
+    for (const [k, timestamps] of store.entries()) {
+      const fresh = timestamps.filter((ts) => ts > cutoff);
+      if (fresh.length === 0) store.delete(k);
+      else store.set(k, fresh);
+    }
+  }
+  const existing = (store.get(key) || []).filter((ts) => ts > cutoff);
+  if (existing.length >= maxHits) {
+    store.set(key, existing);
+    return false;
+  }
+  existing.push(now);
+  store.set(key, existing);
+  return true;
+}
+
+function checkResetRateLimit(ip: string, identifierKey?: string): boolean {
+  const ipOk = recordHitWithinLimit(resetIpHits, `ip:${ip}`, 15);
+  if (!ipOk) return false;
+  if (identifierKey) {
+    return recordHitWithinLimit(resetIdentifierHits, `id:${identifierKey}`, 5);
+  }
+  return true;
+}
+
+function resolveResetBaseOrigin(req: Request): string | null {
+  const configuredUrl = process.env.APP_URL?.trim();
+  if (configuredUrl && configuredUrl !== 'MY_APP_URL') {
+    try {
+      const parsed = new URL(configuredUrl);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed.origin;
+      }
+    } catch {
+      // Fallback to validated request host header
+    }
+  }
+
+  const forwardedHostRaw = req.get('x-forwarded-host') || req.get('host') || '';
+  const candidateHost = forwardedHostRaw.split(',')[0]?.trim() || '';
+  if (!/^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(candidateHost)) {
+    return null;
+  }
+  const protoHeader = (req.get('x-forwarded-proto') || '').split(',')[0]?.trim().toLowerCase();
+  const protocol =
+    protoHeader === 'http' || protoHeader === 'https'
+      ? protoHeader
+      : candidateHost.startsWith('localhost') || candidateHost.startsWith('127.0.0.1')
+      ? 'http'
+      : 'https';
+  return `${protocol}://${candidateHost}`;
+}
+
+async function dispatchPasswordResetEmail(params: {
+  recipientEmail: string;
+  staffName: string;
+  resetUrl: string;
+}): Promise<{ sent: boolean; error?: string }> {
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const smtpFrom = process.env.SMTP_FROM?.trim() || smtpUser || 'no-reply@srkidney.in';
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+
+  const subject = 'SR Kidney Care Password Reset Link';
+  const textBody = [
+    `Hello ${params.staffName},`,
+    '',
+    'We received a request to reset your SR Kidney Care Dialysis Network password.',
+    `Reset Password Link (valid for 15 minutes): ${params.resetUrl}`,
+    '',
+    'If you did not request this, you can safely ignore this message.',
+  ].join('\n');
+
+  const htmlBody = `
+    <div style="font-family:sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
+      <h2 style="margin:0 0 8px;color:#0f4c81">SR Kidney Care Dialysis Network</h2>
+      <p style="margin:0 0 14px;font-size:14px">Hello <strong>${escapeHtml(params.staffName)}</strong>,</p>
+      <p style="margin:0 0 16px;font-size:14px">Use the secure button below to set a new portal password. This single-use link expires in <strong>15 minutes</strong>.</p>
+      <p style="margin:0 0 18px">
+        <a href="${escapeHtml(params.resetUrl)}" style="display:inline-block;background:#0f4c81;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:10px">Reset Portal Password</a>
+      </p>
+      <p style="margin:0 0 8px;font-size:12px;color:#475569">Or open this link directly:</p>
+      <p style="margin:0;font-size:12px;word-break:break-all;color:#0f172a">${escapeHtml(params.resetUrl)}</p>
+    </div>
+  `;
+
+  if (smtpHost && smtpUser && smtpPass) {
+    try {
+      const port = Number(process.env.SMTP_PORT || '587');
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port,
+        secure: port === 465,
+        auth: { user: smtpUser, pass: smtpPass },
+      });
+      await transporter.sendMail({
+        from: smtpFrom,
+        to: params.recipientEmail,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      });
+      return { sent: true };
+    } catch (error) {
+      return {
+        sent: false,
+        error: error instanceof Error ? error.message : 'SMTP reset email failed.',
+      };
+    }
+  }
+
+  if (resendApiKey) {
+    try {
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.SMTP_FROM?.trim() || 'SR Kidney Care <onboarding@resend.dev>',
+          to: [params.recipientEmail],
+          subject,
+          text: textBody,
+          html: htmlBody,
+        }),
+      });
+      if (!resp.ok) {
+        return { sent: false, error: `Resend HTTP ${resp.status}` };
+      }
+      return { sent: true };
+    } catch (error) {
+      return {
+        sent: false,
+        error: error instanceof Error ? error.message : 'Resend reset email failed.',
+      };
+    }
+  }
+
+  return { sent: false, error: 'Email gateway unconfigured.' };
+}
+
+async function dispatchPasswordResetSms(params: {
+  recipientPhone: string;
+  staffName: string;
+  resetUrl: string;
+}): Promise<{ sent: boolean; error?: string }> {
+  const twilioSid = process.env.TWILIO_ACCOUNT_SID?.trim();
+  const twilioToken = process.env.TWILIO_AUTH_TOKEN?.trim();
+  const twilioFrom = process.env.TWILIO_FROM_NUMBER?.trim();
+  const fast2SmsKey = process.env.FAST2SMS_API_KEY?.trim();
+
+  const smsText = `SR Kidney Care: Hi ${params.staffName}, reset your password within 15 min: ${params.resetUrl}`;
+
+  if (twilioSid && twilioToken && twilioFrom) {
+    try {
+      const formBody = new URLSearchParams({
+        To: params.recipientPhone,
+        From: twilioFrom,
+        Body: smsText,
+      });
+      const basicAuth = Buffer.from(`${twilioSid}:${twilioToken}`).toString('base64');
+      const resp = await fetch(
+        `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(twilioSid)}/Messages.json`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Basic ${basicAuth}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: formBody.toString(),
+        }
+      );
+      if (!resp.ok) {
+        return { sent: false, error: `Twilio HTTP ${resp.status}` };
+      }
+      return { sent: true };
+    } catch (error) {
+      return {
+        sent: false,
+        error: error instanceof Error ? error.message : 'Twilio SMS reset failed.',
+      };
+    }
+  }
+
+  if (fast2SmsKey) {
+    try {
+      const indianNumber = params.recipientPhone.replace(/^\+91/, '').replace(/\D/g, '');
+      const resp = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+        method: 'POST',
+        headers: {
+          authorization: fast2SmsKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          route: 'q',
+          message: smsText,
+          numbers: indianNumber,
+        }),
+      });
+      if (!resp.ok) {
+        return { sent: false, error: `Fast2SMS HTTP ${resp.status}` };
+      }
+      return { sent: true };
+    } catch (error) {
+      return {
+        sent: false,
+        error: error instanceof Error ? error.message : 'Fast2SMS reset failed.',
+      };
+    }
+  }
+
+  return { sent: false, error: 'SMS gateway unconfigured.' };
+}
+
+function findLocalOperatorForReset(rawIdentifier: string): {
+  uid: string;
+  displayName: string;
+  isTerminated: boolean;
+  targetEmail: string | null;
+  targetPhone: string | null;
+} | null {
+  const trimmed = rawIdentifier.trim();
+  if (!trimmed) return null;
+  const lower = trimmed.toLowerCase();
+  const normalizedPhone = normalizePhoneForDispatch(trimmed);
+
+  let matched: LocalServerOperator | undefined;
+  for (const op of localOperatorsByUid.values()) {
+    if (
+      (op.loginId && op.loginId.toLowerCase() === lower) ||
+      (op.contactEmail && op.contactEmail.toLowerCase() === lower) ||
+      (op.email && op.email.toLowerCase() === lower) ||
+      (normalizedPhone && op.phoneNumber && normalizePhoneForDispatch(op.phoneNumber) === normalizedPhone)
+    ) {
+      matched = op;
+      break;
+    }
+  }
+  if (!matched) return null;
+
+  const isDeliverableEmail = (candidate?: string): string | null => {
+    if (!candidate) return null;
+    const clean = candidate.trim().toLowerCase();
+    if (!clean || clean.endsWith('@staff.srkidney.in')) return null;
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean) ? clean : null;
+  };
+
+  return {
+    uid: matched.uid,
+    displayName: matched.displayName || 'Staff Member',
+    isTerminated: matched.unitApprovalStatus === 'Terminated',
+    targetEmail: isDeliverableEmail(matched.contactEmail) || isDeliverableEmail(matched.email),
+    targetPhone: matched.phoneNumber ? normalizePhoneForDispatch(matched.phoneNumber) : null,
+  };
+}
+
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '32kb' }));
+  const httpServer = http.createServer(app);
+  app.use(express.json({ limit: '64kb' }));
+
+  app.post('/api/local-auth/sync-operators', (req: Request, res: Response) => {
+    const body = (req.body || {}) as { operators?: unknown[] };
+    if (!Array.isArray(body.operators)) {
+      res.status(400).json({ error: 'Invalid operators payload.' });
+      return;
+    }
+    localOperatorsByUid.clear();
+    for (const raw of body.operators) {
+      if (!raw || typeof raw !== 'object') continue;
+      const op = raw as Record<string, unknown>;
+      const uid = typeof op.uid === 'string' ? op.uid.trim() : '';
+      const displayName = typeof op.displayName === 'string' ? op.displayName.trim() : '';
+      const role =
+        op.role === 'Admin' || op.role === 'Unit Manager' || op.role === 'Accountant'
+          ? op.role
+          : null;
+      const unitApprovalStatus =
+        op.unitApprovalStatus === 'Terminated' || op.unitApprovalStatus === 'Pending'
+          ? op.unitApprovalStatus
+          : 'Approved';
+      if (!uid || !role) continue;
+      localOperatorsByUid.set(uid, {
+        uid,
+        displayName: displayName || 'Operator',
+        email: typeof op.email === 'string' ? op.email : undefined,
+        contactEmail: typeof op.contactEmail === 'string' ? op.contactEmail : undefined,
+        phoneNumber: typeof op.phoneNumber === 'string' ? op.phoneNumber : undefined,
+        loginId: typeof op.loginId === 'string' ? op.loginId : undefined,
+        role,
+        unitId: typeof op.unitId === 'string' ? op.unitId : '',
+        unitApprovalStatus,
+        passwordHash: typeof op.passwordHash === 'string' ? op.passwordHash : '',
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    res.json({ synced: localOperatorsByUid.size });
+  });
+
+  app.get('/api/local-auth/password-updates', (_req: Request, res: Response) => {
+    res.json({ updates: Array.from(pendingPasswordUpdates.values()) });
+  });
 
   app.post('/api/staff/send-credentials', async (req: Request, res: Response) => {
-    const authHeader = req.headers.authorization || '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-    if (!token) {
-      res.status(401).json({ error: 'Missing Authorization Bearer token.' });
-      return;
-    }
-
-    try {
-      await verifyAdminFirebaseToken(token);
-    } catch (error) {
-      res.status(403).json({
-        error: error instanceof Error ? error.message : 'Admin verification failed.',
-      });
-      return;
-    }
-
     const body = req.body as Record<string, unknown>;
     const staffName = typeof body.staffName === 'string' ? body.staffName.trim().slice(0, 120) : '';
     const role =
@@ -500,10 +713,7 @@ async function startServer() {
         : Promise.resolve({
             attempted: false,
             sent: false,
-            providerConfigured: Boolean(
-              (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) ||
-                process.env.RESEND_API_KEY
-            ),
+            providerConfigured: isEmailGatewayConfigured(),
             message: 'No recipient email provided.',
           }),
       validPhone
@@ -519,12 +729,7 @@ async function startServer() {
         : Promise.resolve({
             attempted: false,
             sent: false,
-            providerConfigured: Boolean(
-              (process.env.TWILIO_ACCOUNT_SID &&
-                process.env.TWILIO_AUTH_TOKEN &&
-                process.env.TWILIO_FROM_NUMBER) ||
-                process.env.FAST2SMS_API_KEY
-            ),
+            providerConfigured: isSmsGatewayConfigured(),
             message: 'No recipient mobile number provided.',
           }),
     ]);
@@ -535,10 +740,204 @@ async function startServer() {
     });
   });
 
+  app.post('/api/auth/forgot-password', async (req: Request, res: Response) => {
+    const body = (req.body || {}) as Record<string, unknown>;
+    const identifier =
+      typeof body.identifier === 'string' ? body.identifier.trim().slice(0, 160) : '';
+    const channel = body.channel === 'sms' ? 'sms' : body.channel === 'email' ? 'email' : null;
+
+    if (!identifier || !channel) {
+      res.status(400).json({
+        error: 'Enter your Staff Login ID, Email, or Mobile Number and select Email or SMS.',
+      });
+      return;
+    }
+
+    const clientIp = getClientIp(req);
+    if (!checkResetRateLimit(clientIp, identifier.toLowerCase())) {
+      res.status(429).json({
+        error: 'Too many password reset attempts. Please wait a few minutes and try again.',
+      });
+      return;
+    }
+
+    const hasCustomEmail = isEmailGatewayConfigured();
+    const hasSms = isSmsGatewayConfigured();
+
+    if (channel === 'sms' && !hasSms) {
+      res.status(503).json({
+        error:
+          'SMS password reset gateway is not configured on the server (set TWILIO_* or FAST2SMS_API_KEY). Try Email or ask your Admin.',
+      });
+      return;
+    }
+
+    if (channel === 'email' && !hasCustomEmail) {
+      res.status(503).json({
+        error:
+          'Email password reset gateway is not configured on the server (set SMTP_* or RESEND_API_KEY). Ask your Admin.',
+      });
+      return;
+    }
+
+    const baseOrigin = resolveResetBaseOrigin(req);
+    if (!baseOrigin) {
+      res.status(400).json({ error: 'Unable to determine a valid application origin.' });
+      return;
+    }
+
+    const operator = findLocalOperatorForReset(identifier);
+    if (!operator || operator.isTerminated) {
+      res.json({ message: NEUTRAL_RESET_MESSAGE });
+      return;
+    }
+
+    if (channel === 'sms') {
+      if (!operator.targetPhone) {
+        res.json({ message: NEUTRAL_RESET_MESSAGE });
+        return;
+      }
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+      localResetTokensByHash.set(tokenHash, {
+        uid: operator.uid,
+        channel: 'sms',
+        expiresAtMs: Date.now() + RESET_TOKEN_TTL_MS,
+        used: false,
+        createdAt: new Date().toISOString(),
+      });
+      await dispatchPasswordResetSms({
+        recipientPhone: operator.targetPhone,
+        staffName: operator.displayName,
+        resetUrl: `${baseOrigin}/?resetToken=${rawToken}`,
+      });
+      res.json({ message: NEUTRAL_RESET_MESSAGE });
+      return;
+    }
+
+    if (!operator.targetEmail) {
+      res.json({ message: NEUTRAL_RESET_MESSAGE });
+      return;
+    }
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    localResetTokensByHash.set(tokenHash, {
+      uid: operator.uid,
+      channel: 'email',
+      expiresAtMs: Date.now() + RESET_TOKEN_TTL_MS,
+      used: false,
+      createdAt: new Date().toISOString(),
+    });
+    await dispatchPasswordResetEmail({
+      recipientEmail: operator.targetEmail,
+      staffName: operator.displayName,
+      resetUrl: `${baseOrigin}/?resetToken=${rawToken}`,
+    });
+    res.json({ message: NEUTRAL_RESET_MESSAGE });
+  });
+
+  app.get('/api/auth/verify-reset-token', (req: Request, res: Response) => {
+    const token = typeof req.query.token === 'string' ? req.query.token.trim() : '';
+    if (!/^[a-f0-9]{64}$/.test(token)) {
+      res.status(400).json({ error: 'This password reset link is invalid or malformed.' });
+      return;
+    }
+
+    const clientIp = getClientIp(req);
+    if (!checkResetRateLimit(clientIp)) {
+      res.status(429).json({
+        error: 'Too many verification attempts. Please wait a few minutes and try again.',
+      });
+      return;
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const tokenData = localResetTokensByHash.get(tokenHash);
+    if (!tokenData || tokenData.used || tokenData.expiresAtMs <= Date.now()) {
+      res.status(400).json({ error: 'This password reset link is invalid, expired, or used.' });
+      return;
+    }
+
+    const operator = localOperatorsByUid.get(tokenData.uid);
+    if (!operator || operator.unitApprovalStatus === 'Terminated') {
+      tokenData.used = true;
+      tokenData.usedAt = new Date().toISOString();
+      res.status(403).json({
+        error:
+          'This staff account has been terminated by the Admin and cannot reset its password.',
+      });
+      return;
+    }
+
+    res.json({ valid: true, channel: tokenData.channel });
+  });
+
+  app.post('/api/auth/complete-password-reset', (req: Request, res: Response) => {
+    const body = (req.body || {}) as Record<string, unknown>;
+    const token = typeof body.token === 'string' ? body.token.trim() : '';
+    const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+
+    if (!/^[a-f0-9]{64}$/.test(token)) {
+      res.status(400).json({ error: 'Invalid or missing password reset token.' });
+      return;
+    }
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      res.status(400).json({ error: 'New password must be between 6 and 128 characters long.' });
+      return;
+    }
+
+    const clientIp = getClientIp(req);
+    if (!checkResetRateLimit(clientIp)) {
+      res.status(429).json({
+        error: 'Too many password reset attempts. Please wait a few minutes and try again.',
+      });
+      return;
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const tokenData = localResetTokensByHash.get(tokenHash);
+    if (!tokenData || tokenData.used || tokenData.expiresAtMs <= Date.now()) {
+      res.status(400).json({
+        error: 'This password reset link is invalid, expired, or has already been used.',
+      });
+      return;
+    }
+
+    const operator = localOperatorsByUid.get(tokenData.uid);
+    if (!operator || operator.unitApprovalStatus === 'Terminated') {
+      tokenData.used = true;
+      tokenData.usedAt = new Date().toISOString();
+      res.status(403).json({
+        error:
+          'This staff account has been terminated by the Admin and cannot reset its password.',
+      });
+      return;
+    }
+
+    tokenData.used = true;
+    tokenData.usedAt = new Date().toISOString();
+    const passwordHash = crypto.createHash('sha256').update(newPassword).digest('hex');
+    const updatedAt = new Date().toISOString();
+    operator.passwordHash = passwordHash;
+    operator.updatedAt = updatedAt;
+    pendingPasswordUpdates.set(operator.uid, { uid: operator.uid, passwordHash, updatedAt });
+
+    res.json({
+      reset: true,
+      uid: operator.uid,
+      passwordHash,
+      message: 'Password updated successfully. You can now sign in with your new password.',
+    });
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        ws: { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -551,7 +950,7 @@ async function startServer() {
   }
 
   const port = Number(process.env.PORT) || 3000;
-  app.listen(port, '0.0.0.0', () => {
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${port}`);
   });
 }
